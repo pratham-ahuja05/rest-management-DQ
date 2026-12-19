@@ -1,0 +1,14 @@
+# Test-only settings. Datasource is supplied by Testcontainers.
+app:
+  jwt:
+    # Test-only key (Base64 of a fixed 48-byte string). Not used anywhere else.
+    secret: dGVzdC1vbmx5LWp3dC1zZWNyZXQta2V5LW5vdC11c2VkLWluLXByb2R1Y3Rpb24hIQ==
+    expiration: PT1H
+  ai:
+    # Non-empty so the assistant is "configured"; the real provider is replaced by FakeAiProvider.
+    api-key: test-key-not-real
+    max-retries: 0
+
+logging:
+  level:
+    com.deepquantica.restaurant: INFO
