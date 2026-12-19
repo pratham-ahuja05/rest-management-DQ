@@ -1,0 +1,9 @@
+# Development profile: loads sample branches, users, menu and stock.
+# Never enable this profile in production.
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/dev-data
+
+logging:
+  level:
+    com.deepquantica.restaurant: DEBUG
