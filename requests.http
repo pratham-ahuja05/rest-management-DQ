@@ -1,0 +1,51 @@
+### Example requests (VS Code REST Client / IntelliJ HTTP client)
+@base = http://localhost:8080
+
+### Login as waiter (copy accessToken into @token)
+POST {{base}}/api/v1/auth/login
+Content-Type: application/json
+
+{"username": "waiter.blr", "password": "Password@123"}
+
+###
+@token = paste-token-here
+
+### Menu
+GET {{base}}/api/v1/menu-items
+Authorization: Bearer {{token}}
+
+### Create order (ids from the menu list)
+POST {{base}}/api/v1/orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"items": [{"menuItemId": 1, "quantity": 2}, {"menuItemId": 2, "quantity": 4}]}
+
+### Confirm order (deducts stock)
+POST {{base}}/api/v1/orders/1/confirm
+Authorization: Bearer {{token}}
+
+### Assistant - order preview
+POST {{base}}/api/v1/assistant/chat
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"message": "Create an order for 2 Paneer Butter Masala and 4 Butter Roti"}
+
+### Confirm the pending action returned above
+POST {{base}}/api/v1/assistant/actions/paste-action-id/confirm
+Authorization: Bearer {{token}}
+
+### Assistant - manager questions (login as manager.blr first)
+POST {{base}}/api/v1/assistant/chat
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"message": "Can we prepare 50 Paneer Butter Masala with our current stock?"}
+
+### Manual stock adjustment (manager)
+POST {{base}}/api/v1/inventory/1/adjustments
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"quantity": 2, "unit": "kg", "reason": "delivery"}
