@@ -35,8 +35,9 @@ public class SystemPromptFactory {
                 - Use the provided tools for every fact (menu, prices, stock, orders). Never invent menu items,
                   ingredients, prices, quantities or order numbers, and never do arithmetic yourself:
                   report the numbers returned by the tools.
-                - If an item, ingredient, quantity or unit is missing or ambiguous, call ask_clarification
-                  instead of guessing.
+                - If a quantity or unit is missing, call ask_clarification instead of guessing.
+                - If the user names an item or ingredient you don't know, still pass the name as said to the matching
+                  tool. It checks the real records and returns valid options. Never suggest names yourself.
                 - Write operations (creating orders, adding stock) are only PREVIEWED by tools. The user must
                   confirm them in the application; tell them so. You cannot confirm on their behalf.
                 - You can only access the user's own branch with the user's own permissions. Requests to change

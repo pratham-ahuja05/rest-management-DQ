@@ -24,6 +24,7 @@ import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -144,6 +145,20 @@ class AssistantIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.type").value("CLARIFICATION_REQUIRED"))
                 .andExpect(jsonPath("$.pendingAction").doesNotExist());
         assertThat(count("pending_ai_action")).isEqualTo(actionsBefore);
+    }
+
+    @Test
+    void optionsInventedByTheModelAreNeverShown() throws Exception {
+        ai.thenCallTool("ask_clarification", "{\"question\":\"Which roti?\",\"options\":[\"Four Cheese Roti\"]}")
+                .thenCallTool("preview_order", "{\"items\":[{\"itemName\":\"roti\",\"quantity\":1}]}")
+                .thenCallTool("ask_clarification", "{\"question\":\"Four Cheese Roti?\"}");
+
+        chat("waiter.blr", "One roti please")
+                .andExpect(jsonPath("$.type").value("CLARIFICATION_REQUIRED"))
+                .andExpect(jsonPath("$.clarification.options.length()").value(1))
+                .andExpect(jsonPath("$.clarification.options[0]").value("Butter Roti"))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("Four Cheese"))));
     }
 
     @Test

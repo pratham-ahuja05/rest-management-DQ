@@ -167,8 +167,11 @@ public class AssistantService {
             switch (result.outcome()) {
                 case DATA -> toolData.add(Map.of("tool", toolName, "result", result.data()));
                 case CLARIFICATION -> {
-                    clarification = result.clarification();
-                    modelAskedQuestion |= AskClarificationTool.NAME.equals(toolName);
+                    boolean fromModel = AskClarificationTool.NAME.equals(toolName);
+                    if (clarification == null || !fromModel) { // keep the one with real options from the DB
+                        clarification = result.clarification();
+                    }
+                    modelAskedQuestion |= fromModel;
                 }
                 case CONFIRMATION -> draft = result.draft(); // latest preview wins
                 case ERROR -> toolData.add(Map.of("tool", toolName, "error", result.errorCode()));

@@ -14,12 +14,12 @@ Content-Type: application/json
 GET {{base}}/api/v1/menu-items
 Authorization: Bearer {{token}}
 
-### Create order (ids from the menu list)
+### Create order: 2 Paneer Butter Masala + 4 Butter Roti (check the ids in the menu list)
 POST {{base}}/api/v1/orders
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{"items": [{"menuItemId": 1, "quantity": 2}, {"menuItemId": 2, "quantity": 4}]}
+{"items": [{"menuItemId": 6, "quantity": 2}, {"menuItemId": 5, "quantity": 4}]}
 
 ### Confirm order (deducts stock)
 POST {{base}}/api/v1/orders/1/confirm

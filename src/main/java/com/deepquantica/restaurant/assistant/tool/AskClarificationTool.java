@@ -16,7 +16,8 @@ public class AskClarificationTool implements AssistantTool {
 
     public static final String NAME = "ask_clarification";
 
-    record Args(@NotBlank @Size(max = 500) String question, @Size(max = 10) List<@Size(max = 120) String> options) {
+    // no "options" field on purpose: the model invented menu items there. Real options come from NameResolver
+    record Args(@NotBlank @Size(max = 500) String question) {
     }
 
     private final ToolArgumentParser parser;
@@ -33,7 +34,7 @@ public class AskClarificationTool implements AssistantTool {
     @Override
     public String description() {
         return "Ask the user a clarifying question when the request is ambiguous or incomplete "
-                + "(e.g. a missing quantity, unit or item). Never guess instead.";
+                + "(e.g. a missing quantity or unit). Never guess, and never name items that a tool did not return.";
     }
 
     @Override
@@ -41,8 +42,7 @@ public class AskClarificationTool implements AssistantTool {
         return ToolSchemas.parse("""
                 {"type": "object",
                  "properties": {
-                   "question": {"type": "string"},
-                   "options": {"type": "array", "items": {"type": "string"}, "maxItems": 10}
+                   "question": {"type": "string"}
                  },
                  "required": ["question"],
                  "additionalProperties": false}
@@ -57,6 +57,6 @@ public class AskClarificationTool implements AssistantTool {
     @Override
     public ToolResult execute(JsonNode arguments, AuthenticatedUser user) {
         Args args = parser.parse(arguments, Args.class);
-        return ToolResult.clarification(args.question(), args.options() == null ? List.of() : args.options());
+        return ToolResult.clarification(args.question(), List.of());
     }
 }
